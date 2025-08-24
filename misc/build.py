@@ -14,7 +14,9 @@ def resize_pos_embed(posemb, posemb_new, hight, width):
     posemb_token, posemb_grid = posemb[:, :1], posemb[0, 1:]
 
     gs_old = int(math.sqrt(len(posemb_grid)))
-    print('Resized position embedding from size:{} to size: {} with height:{} width: {}'.format(posemb.shape, posemb_new.shape, hight, width))
+    print('Resized position embedding from size:{} to size: {} with height:{} width: {}'.format(posemb.shape,
+                                                                                                posemb_new.shape, hight,
+                                                                                                width))
     posemb_grid = posemb_grid.reshape(1, gs_old, gs_old, -1).permute(0, 3, 1, 2)
     posemb_grid = F.interpolate(posemb_grid, size=(hight, width), mode='bilinear')
     posemb_grid = posemb_grid.permute(0, 2, 3, 1).reshape(1, hight * width, -1)
@@ -48,7 +50,8 @@ def load_checkpoint(model, config):
         new_state = {}
         for name, params in state.items():
             if name == 'visual.positional_embedding' and params.shape != model.visual.positional_embedding.shape:
-                params = resize_pos_embed(params, model.visual.positional_embedding, model.visual.num_y, model.visual.num_x)
+                params = resize_pos_embed(params, model.visual.positional_embedding, model.visual.num_y,
+                                          model.visual.num_x)
 
             if name == 'positional_embedding':
                 new_state['encode_text.' + name] = interpolate_text(params, config.experiment.text_length)
@@ -127,3 +130,4 @@ def build_optimizer(config, model):
     optimizer = torch.optim.AdamW(params, lr=schedule_config.lr, betas=schedule_config.betas,
                                   eps=schedule_config.eps, weight_decay=schedule_config.weight_decay)
     return optimizer
+

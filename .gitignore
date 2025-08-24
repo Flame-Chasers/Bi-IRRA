@@ -140,3 +140,11 @@ cython_debug/
 
 # IDEA
 .idea/
+
+ckpts/*
+analysis/*
+logs/*
+datasets/*
+*.txt
+*.json
+*.ttf
