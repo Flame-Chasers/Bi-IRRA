@@ -136,12 +136,7 @@ def run(config):
               .format(epoch + 1, time_per_batch, train_loader.batch_size / time_per_batch))
 
         score_matrix_t2i = cclm_test(model.module, dataloader['test_loader'], tokenizer, config)
-        if config.data.data_arch == 'Single':
-            score_matrix_t2i_tl = None
-        elif config.data.data_arch == 'Mixed':
-            score_matrix_t2i_tl = cclm_test(model.module, dataloader['test_loader_tl'], tokenizer, config)
-        else:
-            score_matrix_t2i_tl = cclm_test(model.module, dataloader['test_loader_tl'], tokenizer, config, is_tl=True)
+        score_matrix_t2i_tl = cclm_test(model.module, dataloader['test_loader_tl'], tokenizer, config, is_tl=True)
         if is_master():
             dataset = dataloader['test_loader'].dataset
             eval_result = metric_eval(score_matrix_t2i, dataset.img2person, dataset.txt2person, config)
@@ -181,8 +176,7 @@ def run(config):
             torch.cuda.empty_cache()
 
     print(f"{sl} best Acc@1: {best_rank_1} at epoch {best_epoch + 1}")
-    if config.data.data_arch != "Single":
-        print(f"{tl} best Acc@1: {best_rank_1_tl} at epoch {best_epoch_tl + 1}")
+    print(f"{tl} best Acc@1: {best_rank_1_tl} at epoch {best_epoch_tl + 1}")
 
 
 if __name__ == '__main__':
